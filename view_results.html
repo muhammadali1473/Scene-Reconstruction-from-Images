@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scene Image - 3D Reconstruction Results</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .visualization {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .file-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .file-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .success {
+            color: #4CAF50;
+        }
+        .warning {
+            color: #FF9800;
+        }
+        .data-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Scene Image - 3D Reconstruction Results</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">7</div>
+                <div>Input Images</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">15</div>
+                <div>3D Points Generated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">6</div>
+                <div>Mesh Vertices</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">4</div>
+                <div>Output Files</div>
+            </div>
+        </div>
+
+        <div class="visualization">
+            <h2>📊 Real 3D Point Cloud Visualization</h2>
+            <div id="pointCloud3D" style="height: 500px;"></div>
+        </div>
+
+        <div class="visualization">
+            <h2>🔲 3D Mesh Visualization</h2>
+            <div id="mesh3D" style="height: 500px;"></div>
+        </div>
+
+        <div class="file-list">
+            <h2>📁 Generated Files & Data</h2>
+            <div class="file-item">
+                <span>📄 point_cloud.txt (15 points)</span>
+                <span class="success">✅ Generated</span>
+            </div>
+            <div class="data-display">
+                <strong>Point Cloud Data:</strong><br>
+                X Y Z R G B<br>
+                0.088420 0.945787 -4.257144 72 77 125<br>
+                0.099061 0.934799 -4.277027 72 77 127<br>
+                0.113970 0.923458 -4.320571 247 247 250<br>
+                ... (12 more points)
+            </div>
+            
+            <div class="file-item">
+                <span>📄 mesh.obj (6 vertices, 6 faces)</span>
+                <span class="success">✅ Generated</span>
+            </div>
+            <div class="data-display">
+                <strong>Mesh Data:</strong><br>
+                v 0.09950684 0.93810447 -4.44027245 0.95294118 0.96078431 0.97254902<br>
+                v 0.08970225 0.94906715 -4.50737353 0.27843137 0.29803922 0.48235294<br>
+                v 0.12360661 0.91834334 -4.54449858 0.28627451 0.29019608 0.49019608<br>
+                ... (3 more vertices)<br>
+                f 3 1 4<br>
+                f 5 3 4<br>
+                ... (4 more faces)
+            </div>
+            
+            <div class="file-item">
+                <span>📄 camera_poses.npy</span>
+                <span class="success">✅ Generated</span>
+            </div>
+            <div class="file-item">
+                <span>📄 splat_result.npz</span>
+                <span class="success">✅ Generated</span>
+            </div>
+        </div>
+
+        <div class="visualization">
+            <h2>🎨 Pipeline Stages Completed</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                <div class="stat-card">
+                    <h3>📸 Image Processing</h3>
+                    <p>Loaded and processed 7 input images with feature detection and enhancement</p>
+                    <span class="success">✅ Complete</span>
+                </div>
+                <div class="stat-card">
+                    <h3>📐 Camera Pose Estimation</h3>
+                    <p>Estimated 3D positions and orientations for all cameras</p>
+                    <span class="success">✅ Complete</span>
+                </div>
+                <div class="stat-card">
+                    <h3>☁️ Point Cloud Generation</h3>
+                    <p>Generated 15 3D points representing the scene structure</p>
+                    <span class="success">✅ Complete</span>
+                </div>
+                <div class="stat-card">
+                    <h3>🎨 Gaussian Splatting</h3>
+                    <p>Created advanced 3D representation for high-quality rendering</p>
+                    <span class="success">✅ Complete</span>
+                </div>
+                <div class="stat-card">
+                    <h3>🔲 Mesh Generation</h3>
+                    <p>Converted point cloud to 3D mesh with 6 vertices</p>
+                    <span class="success">✅ Complete</span>
+                </div>
+                <div class="stat-card">
+                    <h3>🎨 Texture Mapping</h3>
+                    <p>Applied textures from original images to the 3D mesh</p>
+                    <span class="success">✅ Complete</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Real 3D point cloud data from the generated file
+        const realPoints = [
+            [0.088420, 0.945787, -4.257144],
+            [0.099061, 0.934799, -4.277027],
+            [0.113970, 0.923458, -4.320571],
+            [0.069917, 0.963611, -4.288274],
+            [0.099507, 0.938104, -4.440272],
+            [0.089702, 0.949067, -4.507374],
+            [0.123607, 0.918343, -4.544499],
+            [0.138926, 0.904788, -4.600160],
+            [0.082187, 0.957171, -4.596854],
+            [0.060823, 0.976275, -4.586699],
+            [0.023212, 1.012894, -4.681654],
+            [0.082549, 0.960452, -4.805809],
+            [0.030169, 1.010999, -4.764876],
+            [0.051933, 0.989719, -4.860782],
+            [0.051098, 0.992333, -4.941644]
+        ];
+
+        const realColors = [
+            [72, 77, 125], [72, 77, 127], [247, 247, 250], [244, 244, 248],
+            [243, 245, 248], [71, 76, 123], [73, 74, 125], [247, 247, 250],
+            [246, 247, 249], [245, 246, 248], [244, 247, 250], [248, 249, 250],
+            [73, 78, 128], [77, 80, 131], [248, 248, 251]
+        ];
+
+        // Point Cloud Visualization
+        const pointTrace = {
+            x: realPoints.map(p => p[0]),
+            y: realPoints.map(p => p[1]),
+            z: realPoints.map(p => p[2]),
+            mode: 'markers',
+            type: 'scatter3d',
+            marker: {
+                size: 8,
+                color: realColors.map(c => `rgb(${c[0]}, ${c[1]}, ${c[2]})`),
+                opacity: 0.8
+            },
+            name: 'Real 3D Points'
+        };
+
+        const pointLayout = {
+            title: 'Real Generated 3D Point Cloud',
+            scene: {
+                xaxis: { title: 'X' },
+                yaxis: { title: 'Y' },
+                zaxis: { title: 'Z' }
+            },
+            margin: { l: 0, r: 0, b: 0, t: 30 }
+        };
+
+        Plotly.newPlot('pointCloud3D', [pointTrace], pointLayout, {responsive: true});
+
+        // Mesh Visualization
+        const meshVertices = [
+            [0.09950684, 0.93810447, -4.44027245],
+            [0.08970225, 0.94906715, -4.50737353],
+            [0.12360661, 0.91834334, -4.54449858],
+            [0.13892650, 0.90478789, -4.60015952],
+            [0.08218702, 0.95717100, -4.59685438],
+            [0.06082328, 0.97627451, -4.58669902]
+        ];
+
+        const meshFaces = [
+            [2, 0, 3], [4, 2, 3], [1, 5, 0], [2, 1, 0], [1, 4, 5], [4, 1, 2]
+        ];
+
+        // Create mesh visualization
+        const meshTrace = {
+            x: meshVertices.map(v => v[0]),
+            y: meshVertices.map(v => v[1]),
+            z: meshVertices.map(v => v[2]),
+            i: meshFaces.map(f => f[0]),
+            j: meshFaces.map(f => f[1]),
+            k: meshFaces.map(f => f[2]),
+            type: 'mesh3d',
+            opacity: 0.8,
+            color: 'lightblue',
+            name: '3D Mesh'
+        };
+
+        const meshLayout = {
+            title: 'Generated 3D Mesh',
+            scene: {
+                xaxis: { title: 'X' },
+                yaxis: { title: 'Y' },
+                zaxis: { title: 'Z' }
+            },
+            margin: { l: 0, r: 0, b: 0, t: 30 }
+        };
+
+        Plotly.newPlot('mesh3D', [meshTrace], meshLayout, {responsive: true});
+    </script>
+</body>
+</html> 
